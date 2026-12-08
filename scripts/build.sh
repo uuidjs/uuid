@@ -32,10 +32,9 @@ tsc -p tsconfig.json
 # Clone files for node builds
 cp -pr "$DIST_DIR" "$NODE_DIST_DIR"
 
-# Remove browser files in node build
-for FILE in ${NODE_DIST_DIR}/*-browser*; do
-  rm -f $FILE
-done
+# Keep the browser files in the node build so the tests can import them.  They
+# are not published (see "files" in package.json), and nothing in the node
+# build imports them.
 
 # Move browser files into place for default build
 (

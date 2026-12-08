@@ -37,7 +37,8 @@
   "files": [
     "dist",
     "dist-node",
-    "!**/test"
+    "!**/test",
+    "!dist-node/*-browser*"
   ],
   "devDependencies": {
     "@biomejs/biome": "2.5.13",
