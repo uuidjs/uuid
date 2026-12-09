@@ -117,4 +117,14 @@ describe('v6', () => {
     const id = v6ToV1(V6_ID);
     assert.equal(id, V1_ID);
   });
+
+  test('throws for out-of-range nsecs and wrong-length node', () => {
+    // v6() delegates to v1(), so the documented nsecs 0-9,999 range and the
+    // Array[6] node apply here too.
+    assert.throws(() => v6({ ...fullOptions, nsecs: 10000 }), RangeError);
+    assert.throws(
+      () => v6({ ...fullOptions, node: Uint8Array.of(0x01, 0x23, 0x45) }),
+      TypeError,
+    );
+  });
 });
