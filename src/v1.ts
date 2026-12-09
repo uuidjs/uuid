@@ -169,6 +169,15 @@ function v1Bytes(
 
   msecs ??= Date.now();
   nsecs ??= 0;
+  if (!Number.isInteger(nsecs) || nsecs < 0 || nsecs > 9999) {
+    // README documents nsecs as a Number of 100-nanosecond intervals to add
+    // to `msecs`, between 0-9,999.  Without this check an out-of-range value
+    // silently shifted the timestamp, e.g. nsecs 10000 produced exactly the
+    // same UUID as msecs + 1.  The internal state machine already treats
+    // 10000 as overflow (see updateV1State), so explicit callers get the
+    // same boundary.
+    throw new RangeError('nsecs must be an integer between 0 and 9999');
+  }
   clockseq ??= ((rnds[8] << 8) | rnds[9]) & 0x3fff;
   if (node == null) {
     node = rnds.slice(10, 16);
@@ -176,6 +185,12 @@ function v1Bytes(
     // Set multicast bit
     // https://www.rfc-editor.org/rfc/rfc9562.html#section-6.10-3
     node[0] |= 0x01;
+  }
+  if (node.length !== 6) {
+    // README documents node as an Array[6] of byte values.  Without this
+    // check a short node was silently zero-padded and a long node silently
+    // truncated, producing a UUID with a different node than requested.
+    throw new TypeError('node must be an array of 6 bytes');
   }
 
   // Offset to Gregorian epoch

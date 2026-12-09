@@ -268,4 +268,38 @@ describe('v1', () => {
     assert.throws(() => v1({}, buf30, -1), RangeError);
     assert.throws(() => v1({}, buf30, 15), RangeError);
   });
+
+  test('throws RangeError for out-of-range nsecs', () => {
+    // README documents nsecs as a Number of 100-nanosecond intervals to add
+    // to `msecs`, between 0-9,999.  Without this check v1() silently shifted
+    // the timestamp, e.g. nsecs 10000 produced exactly the same UUID as
+    // msecs + 1.
+    const node = Uint8Array.of(0x9f, 0x68, 0xde, 0xce, 0xd8, 0x46);
+    for (const nsecs of [10000, 20000, -1, 1.5, Number.NaN]) {
+      assert.throws(() => v1({ msecs: TIME, nsecs, node }), RangeError);
+    }
+  });
+
+  test('accepts nsecs at the documented boundaries', () => {
+    const node = Uint8Array.of(0x9f, 0x68, 0xde, 0xce, 0xd8, 0x46);
+    for (const nsecs of [0, 9999]) {
+      assert.doesNotThrow(() => v1({ msecs: TIME, nsecs, node }));
+    }
+  });
+
+  test('throws TypeError for a node that is not 6 bytes', () => {
+    // README documents node as an Array[6] of byte values.  Without this
+    // check a short node was silently zero-padded and a long node silently
+    // truncated, producing a UUID with a different node than requested.
+    for (const node of [
+      Uint8Array.of(0x01, 0x23, 0x45),
+      Uint8Array.of(0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd),
+      new Uint8Array(0),
+    ]) {
+      assert.throws(
+        () => v1({ msecs: TIME, clockseq: 0x1234, node }),
+        TypeError,
+      );
+    }
+  });
 });
