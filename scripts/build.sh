@@ -1,11 +1,6 @@
 #!/bin/bash -eu
 
-# This script generates 4 builds, as follows:
-# - dist: ESM build for the Browser
-# - dist-node: ESM build for Node.js
-#
-# Note: that the "preferred" build for testing (local and CI) is the ESM build,
-# except where we specifically test the other builds
+# Generates two sets of build files: `dist` build for the browser, and `dist-node` build for Node.js
 
 set -euo pipefail
 
