@@ -16,6 +16,10 @@ describe('v6', () => {
     node: Uint8Array.of(0x61, 0xcd, 0x3c, 0xbb, 0x32, 0x10),
   };
 
+  // A timestamp in the far future, so that stubbing Date.now() with it always
+  // moves the internal state's clock forward
+  const FUTURE_MSECS = new Date('2100-01-01T00:00:00Z').getTime();
+
   const EXPECTED_BYTES = Uint8Array.of(
     0x1e,
     0x11,
@@ -105,6 +109,43 @@ describe('v6', () => {
         parse(v6({ msecs: fullOptions.msecs }))[10] & 0x01,
         'v6({msecs}) node multicast bit',
       );
+    }
+  });
+
+  test('empty options do not use the internal state', () => {
+    // With `options` given, the internal state is not used (see "options
+    // handling" in README_js.md), even when the options object is empty, so the
+    // timestamp must not advance between calls in the same millisecond.
+    const now = Date.now;
+    Date.now = () => FUTURE_MSECS;
+    try {
+      const timestamp = (id: string) => parse(id).slice(0, 8);
+
+      // Reference: an explicit timestamp is used as-is
+      const expected = timestamp(v6({ msecs: FUTURE_MSECS }));
+
+      assert.deepEqual(timestamp(v6({})), expected);
+      assert.deepEqual(
+        timestamp(v6({})),
+        expected,
+        'v6({}) used the internal state',
+      );
+    } finally {
+      Date.now = now;
+    }
+  });
+
+  test('no options uses the internal state', () => {
+    // Without `options` the internal state is utilized to improve UUID
+    // uniqueness, so the timestamp advances between calls in the same
+    // millisecond.
+    const now = Date.now;
+    Date.now = () => FUTURE_MSECS;
+    try {
+      const timestamp = (id: string) => parse(id).slice(0, 8);
+      assert.notDeepEqual(timestamp(v6()), timestamp(v6()));
+    } finally {
+      Date.now = now;
     }
   });
 

@@ -18,13 +18,17 @@ function v6<TBuf extends Uint8Array = Uint8Array>(
   buf?: TBuf,
   offset?: number,
 ): UUIDTypes<TBuf> {
-  options ??= {};
   offset ??= 0;
 
   // v6 is v1 with different field layout, so we start with a v1 UUID, albeit
   // with slightly different behavior around how the clock_seq and node fields
   // are randomized, which is why we call v1 with _v6: true.
-  let bytes = v1({ ...options, _v6: true }, new Uint8Array(16));
+  //
+  // `_v6` is only passed when the caller did not provide `options`: v1() treats
+  // an options object with `_v6` as its only key as a request to use (and
+  // update) its internal state, which must not be used when `options` is given,
+  // even if it's empty.
+  let bytes = v1(options ? { ...options } : { _v6: true }, new Uint8Array(16));
 
   // Reorder the fields to v6 layout.
   bytes = v1ToV6(bytes);
