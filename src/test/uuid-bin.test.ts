@@ -18,8 +18,8 @@ test('the CLI hashes a literal --help name for v3 and v5', () => {
   assert.strictEqual(run('v5', '--help', 'URL'), v5('--help', v5.URL));
 });
 
-test('the CLI still displays help without a namespace', () => {
+test('the CLI displays help when --help is the first argument', () => {
   assert.match(run('--help'), /^Usage:/);
-  assert.match(run('v3', '--help'), /^Usage:/);
-  assert.match(run('v5', '--help'), /^Usage:/);
+  assert.match(run('--help', 'v3'), /^Usage:/);
+  assert.match(run('--help', 'v5'), /^Usage:/);
 });

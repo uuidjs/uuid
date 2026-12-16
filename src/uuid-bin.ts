@@ -24,8 +24,7 @@ function usage() {
 
 const args = process.argv.slice(2);
 
-const hasName = (args[0] === 'v3' || args[0] === 'v5') && args.length >= 3;
-if (args.some((arg, index) => arg === '--help' && !(hasName && index === 1))) {
+if (args[0] === '--help') {
   usage();
   process.exit(0);
 }
