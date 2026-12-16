@@ -24,7 +24,7 @@ function usage() {
 
 const args = process.argv.slice(2);
 
-if (args.indexOf('--help') >= 0) {
+if (args[0] === '--help') {
   usage();
   process.exit(0);
 }
