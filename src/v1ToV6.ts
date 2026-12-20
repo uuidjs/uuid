@@ -16,6 +16,10 @@ export default function v1ToV6(
 ): UUIDTypes<NonSharedArrayBuffer> {
   const v1Bytes = typeof uuid === 'string' ? parse(uuid) : uuid;
 
+  if ((v1Bytes[6] >> 4) !== 1) {
+        throw TypeError('UUID is not a version 1 UUID');
+  }
+  
   const v6Bytes = _v1ToV6(v1Bytes);
 
   return typeof uuid === 'string' ? unsafeStringify(v6Bytes) : v6Bytes;
