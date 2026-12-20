@@ -117,4 +117,24 @@ describe('v6', () => {
     const id = v6ToV1(V6_ID);
     assert.equal(id, V1_ID);
   });
+
+  test('v1 -> v6 conversion throws for non-v1 UUIDs', () => {
+    const V4_ID = '550e8400-e29b-41d4-a716-446655440000';
+    const NIL_ID = '00000000-0000-0000-0000-000000000000';
+    assert.throws(() => v1ToV6(V4_ID), TypeError);
+    assert.throws(() => v1ToV6(V6_ID), TypeError);
+    assert.throws(() => v1ToV6(NIL_ID), TypeError);
+    assert.throws(() => v1ToV6(parse(V4_ID)), TypeError);
+    assert.throws(() => v1ToV6(parse(V6_ID)), TypeError);
+  });
+
+  test('v6 -> v1 conversion throws for non-v6 UUIDs', () => {
+    const V4_ID = '550e8400-e29b-41d4-a716-446655440000';
+    const NIL_ID = '00000000-0000-0000-0000-000000000000';
+    assert.throws(() => v6ToV1(V4_ID), TypeError);
+    assert.throws(() => v6ToV1(V1_ID), TypeError);
+    assert.throws(() => v6ToV1(NIL_ID), TypeError);
+    assert.throws(() => v6ToV1(parse(V4_ID)), TypeError);
+    assert.throws(() => v6ToV1(parse(V1_ID)), TypeError);
+  });
 });
