@@ -14,6 +14,10 @@ export default function v6ToV1(uuid: Uint8Array): Uint8Array;
 export default function v6ToV1(uuid: UUIDTypes): UUIDTypes {
   const v6Bytes = typeof uuid === 'string' ? parse(uuid) : uuid;
 
+  if ((v6Bytes[6] >> 4) !== 6) {
+        throw TypeError('UUID is not a version 6 UUID');
+  }
+  
   const v1Bytes = _v6ToV1(v6Bytes);
 
   return typeof uuid === 'string' ? unsafeStringify(v1Bytes) : v1Bytes;
