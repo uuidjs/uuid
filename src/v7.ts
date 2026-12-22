@@ -99,6 +99,14 @@ function v7Bytes(
   msecs ??= Date.now();
   seq ??= v7Sequence(rnds);
 
+  // The timestamp field is 48 bits; anything outside that range would
+  // silently wrap into a different timestamp.
+  if (!(msecs >= 0 && msecs < 2 ** 48)) {
+    throw new RangeError(
+      `options.msecs must be between 0 and ${2 ** 48 - 1}, inclusive`,
+    );
+  }
+
   // byte 0-5: timestamp (48 bits)
   buf[offset++] = (msecs / 0x10000000000) & 0xff;
   buf[offset++] = (msecs / 0x100000000) & 0xff;
