@@ -73,6 +73,25 @@ describe('v7', () => {
     );
   });
 
+  test('throws for options.msecs outside the 48-bit timestamp range', () => {
+    assert.throws(
+      () => v7({ random: RFC_RANDOM, msecs: -1 }),
+      RangeError,
+    );
+    assert.throws(
+      () => v7({ random: RFC_RANDOM, msecs: 2 ** 48 }),
+      RangeError,
+    );
+    assert.throws(
+      () => v7({ random: RFC_RANDOM, msecs: Number.NaN }),
+      RangeError,
+    );
+    assert.strictEqual(
+      v7({ random: RFC_RANDOM, msecs: 2 ** 48 - 1 }).indexOf('ffffffff'),
+      0,
+    );
+  });
+
   test('fills one UUID into a buffer as expected', () => {
     const buffer = new Uint8Array(16);
     const result = v7(
